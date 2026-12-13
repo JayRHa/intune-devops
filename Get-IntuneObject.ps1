@@ -1,9 +1,9 @@
 <#
 Version: 1.0
 Author: Jannik Reinhard (jannikreinhard.com)
-Script: Get-IntuneObjectId
+Script: Get-IntuneObject
 Description:
-Check If an object exist in intune
+Export a single Intune object to JSON
 Release notes:
 Version 1.0: Init
 #> 
@@ -11,7 +11,7 @@ param (
     [parameter(Mandatory=$true)]$tenantId,
     [parameter(Mandatory=$true)]$clientId,
     [parameter(Mandatory=$true)]$clientSecret,
-    [parameter(Mandatory=$true)]$type,
+    [parameter(Mandatory=$true)][ValidateSet('config-profile','compliance-policy','script','remediation-script','filter')]$type,
     [parameter(Mandatory=$true)]$objectId
 )
 
@@ -47,7 +47,7 @@ function Get-GraphCall {
         [Parameter(Mandatory)]
         $apiUri
     )
-    return Invoke-RestMethod -Uri https://graph.microsoft.com/beta/$apiUri -Headers $authToken -Method GET
+    return Invoke-RestMethod -Uri https://graph.microsoft.com/beta$apiUri -Headers $authToken -Method GET
 }
 
 #################################################################################################
@@ -80,8 +80,7 @@ try{
 }
 
 if($object.id){
-    $object | ConvertTo-Json -Depth 5 | Out-File -FilePath intuneObject.json
-    dir
+    $object | ConvertTo-Json -Depth 100 | Set-Content -LiteralPath intuneObject.json -Encoding UTF8
     return $true
 }
 return $false

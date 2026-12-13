@@ -26,6 +26,18 @@ Intune DevOps exports Microsoft Intune objects into files that can be reviewed i
 
 ## Quickstart
 
+Test the five export routes and JSON output without signing in. The test substitutes both HTTP calls, writes to a temporary directory and never starts Azure Pipelines.
+
+```powershell
+./tests/Export.Tests.ps1
+```
+
+For a live export, prepare the environment variables from a secure store and use an empty working directory. The script writes `intuneObject.json` there. Review that file before sharing it. The [Azure pipeline](.pipelines/azure-pipelines.yml) also includes deployment and needs separate test-tenant approval.
+
+```powershell
+./Get-IntuneObject.ps1 -tenantId $env:TENANT_ID -clientId $env:CLIENT_ID -clientSecret $env:CLIENT_SECRET -type config-profile -objectId $env:OBJECT_ID
+```
+
 Get the source locally:
 
 ```bash
